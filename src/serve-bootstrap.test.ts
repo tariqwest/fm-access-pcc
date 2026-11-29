@@ -35,7 +35,9 @@ describe('Terminal bootstrap', () => {
     const unsafe = "/tmp/a 'quoted';$(touch nope).command";
     const args = buildAppleScriptLaunchArgs(unsafe);
     expect(args.at(-1)).toBe(unsafe);
-    expect(args.slice(0, -1).join(' ')).toContain('quoted form of (item 1 of argv)');
+    expect(args.slice(0, -1).join(' ')).toContain('set serveTab to do script (quoted form of (item 1 of argv))');
+    expect(args.slice(0, -1).join(' ')).toContain('set serveWindow to first window whose tabs contains serveTab');
+    expect(args.slice(0, -1).join(' ')).toContain('set miniaturized of serveWindow to true');
     expect(args.slice(0, -1).join(' ')).not.toContain(unsafe);
   });
   it('returns already running or declined without launching', async () => {

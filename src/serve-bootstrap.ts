@@ -72,7 +72,11 @@ export async function ensureServeLauncher(opts: {
 export function buildAppleScriptLaunchArgs(launcherPath: string): string[] {
   return [
     '-e', 'on run argv',
-    '-e', 'tell application "Terminal" to do script (quoted form of (item 1 of argv))',
+    '-e', 'tell application "Terminal"',
+    '-e', 'set serveTab to do script (quoted form of (item 1 of argv))',
+    '-e', 'set serveWindow to first window whose tabs contains serveTab',
+    '-e', 'set miniaturized of serveWindow to true',
+    '-e', 'end tell',
     '-e', 'end run', launcherPath,
   ];
 }
