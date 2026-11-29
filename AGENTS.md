@@ -5,7 +5,7 @@
 ## Project Identity
 
 - **Name**: fm-access-pcc
-- **Purpose**: TypeScript library + HTTP server accessing Apple's Foundation Models through Terminal-hosted `fm serve`. Exposes both `system` (on-device) and `pcc` (Private Cloud Compute) models programmatically and via REST API; standalone CLI calls support quota usage and token counting.
+- **Purpose**: TypeScript library accessing Apple's Foundation Models through Terminal-hosted `fm serve`. Exposes both `system` (on-device) and `pcc` (Private Cloud Compute) models programmatically; standalone CLI calls support quota usage and token counting.
 - **Repository**: https://github.com/tariqwest/fm-access-pcc
 - **Binary**: `/usr/bin/fm` (macOS 27+)
 
@@ -13,7 +13,6 @@
 
 - **Runtime**: Bun
 - **Language**: TypeScript (strict mode, ESM)
-- **Server**: Hono
 - **Validation**: Zod v4
 - **Testing**: Vitest
 - **Build**: tsc (outputs to `dist/`)
@@ -34,12 +33,7 @@ fm-access-pcc/
 │   │   ├── models.ts          # Availability + quota
 │   │   ├── tokens.ts          # fm count-tokens
 │   │   └── index.ts           # Barrel export
-│   ├── server/                # HTTP adapter layer (Hono)
-│   │   ├── routes/
-│   │   │   ├── native.ts      # /fm/* routes (supported library operations)
-│   │   │   └── openai.ts      # /v1/* routes (OpenAI Chat Completions compatible)
-│   │   └── index.ts           # createApp(), createServer()
-│   └── index.ts               # Package entry — re-exports core + server
+│   └── index.ts               # Re-exports core library
 ├── scripts/
 │   └── release.sh             # npm + GitHub Release automation
 ├── .agents/
@@ -53,14 +47,12 @@ fm-access-pcc/
 
 ```json
 {
-  ".": "./dist/core/index.js",        // Library (no HTTP server)
-  "./server": "./dist/server/index.js" // Server factory
+  ".": "./dist/core/index.js" // Library
 }
 ```
 
 Consumers import as:
-- `import { respond, createChatSession } from 'fm-access-pcc'` — library only
-- `import { createServer } from 'fm-access-pcc/server'` — server factory
+- `import { respond, createChatSession } from 'fm-access-pcc'`
 
 ## Core Library API
 
@@ -104,33 +96,9 @@ Check PCC quota. Optionally filter by model.
 
 Count tokens for a prompt. System model only.
 
-## HTTP API Routes
+## HTTP integration
 
-### Native API (`/fm/*`)
-
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | /fm/respond | Single-turn generation |
-| POST | /fm/chat | Create session + send first message |
-| DELETE | /fm/chat/:session_id | Close session |
-| GET | /fm/models/available | Model availability |
-| GET | /fm/quota | Quota usage |
-| POST | /fm/token-count | Token counting |
-| GET | /health | Health check |
-
-### OpenAI-Compatible API (`/v1/*`)
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | /v1/models | List models (OpenAI format) |
-| POST | /v1/chat/completions | Chat completions (streaming + non-streaming) |
-
-**Mapping rules for `/v1/chat/completions`**:
-- `model` → transport model selection
-- `messages[role=system]` → combined `instructions`
-- Last non-system message → prompt; earlier non-system messages → `history`
-- `stream: true` → serve-only SSE response with `data: [DONE]` sentinel
-- Sampling controls such as `temperature` are not forwarded
+No HTTP server is bundled. Consuming applications can implement their own HTTP integration.
 
 ## Commands
 
@@ -139,7 +107,6 @@ bun install          # Install dependencies
 bun run test         # Run all tests (vitest)
 bun run typecheck    # TypeScript type check (tsc --noEmit)
 bun run build        # Clean build to dist/
-bun run start        # Start server on port 8000
 bun run release      # Release to npm + GitHub
 ```
 
@@ -147,15 +114,14 @@ bun run release      # Release to npm + GitHub
 
 - Tests are co-located: `src/core/respond.test.ts` next to `src/core/respond.ts`
 - Transport clients and CLI interactions are mocked (`child_process.spawn` for quota, token counting, and bootstrap); no PTY dependency is used
-- Server tests use Hono's built-in `app.request()` — no supertest needed
 - TDD approach: tests written before implementation
 
 ## Key Design Decisions
 
-1. **Library-first architecture**: Core has no HTTP server framework dependencies. Server is a thin adapter.
+1. **Library-only architecture**: Core has no HTTP server framework dependencies; applications can provide their own HTTP adapter.
 2. **History-backed chat**: Sessions keep messages and call the serve transport. Closing a session deletes its state; there is no PTY process or legacy transport selection.
 3. **Terminal-hosted `fm serve --socket` for PCC**: Validated multi-client PCC path. Auto-started via AppleScript with `open -a Terminal` fallback.
-4. **Dual API surface**: Native `/fm/*` routes expose supported library operations. OpenAI `/v1/*` routes provide compatibility with existing tooling.
+4. **Programmatic API**: Applications use library functions directly or implement their own HTTP interface.
 5. **Zod validation**: Runtime schemas define supported JSON inputs and TypeScript types; library-only cancellation uses `AbortSignal`.
 6. **Serve-only generation**: Buffered generation, chat, streaming, and discovery use Terminal-hosted `fm serve`. Cancellation and serve errors propagate without switching transports. Standalone CLI calls are limited to quota usage, token counting, and serve bootstrap.
 

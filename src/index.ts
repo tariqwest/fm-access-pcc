@@ -1,4 +1,2 @@
-// Package entry point — re-exports core library + server factory
+// Package entry point — re-exports the core library.
 export * from './core/index.js';
-export { createApp, createServer } from './server/index.js';
-export type { ServerOptions } from './server/index.js';
