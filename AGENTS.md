@@ -23,17 +23,15 @@
 ```
 fm-access-pcc/
 ├── src/
-│   ├── core/                  # Library layer — no server framework dependencies
-│   │   ├── types.ts           # Zod schemas, inferred TypeScript types
-│   │   ├── transport.ts       # Generation, chat, streaming, and discovery over serve
-│   │   ├── fm-serve.ts        # HTTP client over fm serve Unix socket
-│   │   ├── serve-bootstrap.ts # Terminal-hosted serve auto-start
-│   │   ├── respond.ts         # Public respond() → transport
-│   │   ├── chat.ts            # In-memory history sessions over transport
-│   │   ├── models.ts          # Availability + quota
-│   │   ├── tokens.ts          # fm count-tokens
-│   │   └── index.ts           # Barrel export
-│   └── index.ts               # Re-exports core library
+│   ├── types.ts               # Zod schemas, inferred TypeScript types
+│   ├── transport.ts           # Generation, chat, streaming, and discovery over serve
+│   ├── fm-serve.ts            # HTTP client over fm serve Unix socket
+│   ├── serve-bootstrap.ts     # Terminal-hosted serve auto-start
+│   ├── respond.ts             # Public respond() → transport
+│   ├── chat.ts                # In-memory history sessions over transport
+│   ├── models.ts              # Availability + quota
+│   ├── tokens.ts              # fm count-tokens
+│   └── index.ts               # Public library exports
 ├── scripts/
 │   └── release.sh             # npm + GitHub Release automation
 ├── .agents/
@@ -47,7 +45,7 @@ fm-access-pcc/
 
 ```json
 {
-  ".": "./dist/core/index.js" // Library
+  ".": "./dist/index.js" // Library
 }
 ```
 
@@ -112,7 +110,7 @@ bun run release      # Release to npm + GitHub
 
 ## Testing Conventions
 
-- Tests are co-located: `src/core/respond.test.ts` next to `src/core/respond.ts`
+- Tests are co-located: `src/respond.test.ts` next to `src/respond.ts`
 - Transport clients and CLI interactions are mocked (`child_process.spawn` for quota, token counting, and bootstrap); no PTY dependency is used
 - TDD approach: tests written before implementation
 

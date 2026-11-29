@@ -95,7 +95,7 @@ console.log(await countTokens('Hello world')); // system model only
 
 `respond()` accepts `model`, `instructions`, `stream`, and `history`, plus an optional library-only `AbortSignal` as `signal`. The default model is `pcc`. Chat sessions retain conversation history in memory; closing a session discards it. `getAvailableModels(model?)` returns model availability and its source. `getQuotaUsage(model?)` and `countTokens(prompt, options?)` call the standalone CLI; token counting supports `instructions`, `image`, and `transcript` options.
 
-The core export also includes `ensureFmServe`, socket and health helpers, transport functions, and Zod schemas and TypeScript types. See `src/core/index.ts` for the complete export list.
+The library export also includes `ensureFmServe`, socket and health helpers, transport functions, and Zod schemas and TypeScript types. See `src/index.ts` for the complete export list.
 
 ## Configuration
 
