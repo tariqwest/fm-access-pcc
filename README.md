@@ -26,10 +26,10 @@ Generation, streaming, chat, and model discovery use `fm serve` only. The packag
 
 ## Install
 
-The latest released archive is v1.0.0. It predates the library-only changes described here and still includes the bundled server:
+Install the GitHub release archive:
 
 ```bash
-bun add https://github.com/tariqwest/fm-access-pcc/releases/download/v1.0.0/fm-access-pcc-1.0.0.tgz
+bun add https://github.com/tariqwest/fm-access-pcc/releases/download/v2.0.0/fm-access-pcc-2.0.0.tgz
 ```
 
 For local development, clone the repository and run `bun install` and `bun run build`.

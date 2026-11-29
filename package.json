@@ -1,6 +1,6 @@
 {
   "name": "fm-access-pcc",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Access Apple Foundation Models (system + PCC) through Terminal-hosted fm serve",
   "type": "module",
   "exports": {
