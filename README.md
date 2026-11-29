@@ -69,10 +69,14 @@ import {
 } from 'fm-access-pcc';
 
 // Check actual availability before using PCC.
-console.log(await getAvailableModels());
+const models = await getAvailableModels();
+const pcc = models.find((model) => model.model === 'pcc');
+if (!pcc?.available) {
+  throw new Error(`PCC is unavailable: ${pcc?.reason ?? 'model not found'}`);
+}
 
 const result = await respond('Explain Swift concurrency briefly.', {
-  model: 'pcc',
+  model: pcc.model,
   instructions: 'Be concise.',
 });
 console.log(result.text, result.backend); // backend: 'fm-serve'
@@ -84,12 +88,12 @@ for await (const chunk of respond('Explain async/await.', {
   process.stdout.write(chunk.text);
 }
 
-const chat = await createChatSession({ model: 'pcc' });
+const chat = await createChatSession({ model: pcc.model });
 console.log(await chat.send('What is Swift?'));
 console.log(await chat.send('How does it handle concurrency?'));
 await chat.close();
 
-console.log(await getQuotaUsage('pcc'));
+console.log(await getQuotaUsage(pcc.model));
 console.log(await countTokens('Hello world')); // system model only
 ```
 
